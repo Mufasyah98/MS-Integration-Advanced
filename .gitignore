@@ -1,0 +1,12 @@
+# Office lock and temp files
+~$*
+*.tmp
+
+# Power BI local cache
+.pbi/cache.abf
+*.pbix.bak
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

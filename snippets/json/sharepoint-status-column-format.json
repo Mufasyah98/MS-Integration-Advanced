@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/sp/v2/column-formatting.schema.json",
+  "elmType": "div",
+  "attributes": {
+    "class": "=if(@currentField == 'Approved', 'sp-field-severity--good', if(@currentField == 'Rejected', 'sp-field-severity--severeWarning', if(indexOf(@currentField, 'Pending') == 0, 'sp-field-severity--warning', '')))"
+  },
+  "txtContent": "@currentField"
+}

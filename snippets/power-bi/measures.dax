@@ -1,0 +1,98 @@
+-- DAX for Lab 3 (ERMS management dashboard)
+-- Expected values (whole year, no filters, snapshot 9 Dec 2026):
+--   Total 780 | Approved 557 | Rejected 132 | Pending 58 | Approval rate 80.8%
+--   Avg processing days 3.9 | Overdue 45
+
+-- ===== Date table (Modeling > New table), then Mark as date table and sort Month by MonthNo
+DimDate =
+ADDCOLUMNS(
+    CALENDAR(DATE(2026, 1, 1), DATE(2026, 12, 31)),
+    "Year", YEAR([Date]),
+    "MonthNo", MONTH([Date]),
+    "Month", FORMAT([Date], "MMM"),
+    "YearMonth", FORMAT([Date], "YYYY-MM"),
+    "Quarter", "Q" & QUARTER([Date]),
+    "WeekdayNo", WEEKDAY([Date], 2),
+    "IsWorkday", WEEKDAY([Date], 2) <= 5
+)
+
+-- Relationships (Model view):
+--   DimDate[Date]               1:* FactRequests[SubmittedDate]      (active)
+--   DimDate[Date]               1:* FactRequests[FinalDecisionDate]  (inactive)
+--   DimDepartment[Department]   1:* FactRequests[Department]
+--   DimRequestType[RequestType] 1:* FactRequests[RequestType]
+--   DimEmployee[Email]          1:* FactRequests[EmployeeEmail]
+
+-- ===== Measures (put them in a _Measures table)
+Snapshot Date = DATE(2026, 12, 9)
+
+Total Requests = COUNTROWS(FactRequests)
+
+Approved Requests =
+CALCULATE([Total Requests], FactRequests[Status] = "Approved")
+
+Rejected Requests =
+CALCULATE([Total Requests], FactRequests[Status] = "Rejected")
+
+Pending Requests =
+CALCULATE(
+    [Total Requests],
+    FactRequests[Status] IN {"Pending Manager", "Pending HOD"}
+)
+
+Approval Rate =
+DIVIDE([Approved Requests], [Approved Requests] + [Rejected Requests])
+
+Total Amount (RM) = SUM(FactRequests[Amount])
+
+Avg Processing Days =
+AVERAGEX(
+    FILTER(FactRequests, NOT ISBLANK(FactRequests[FinalDecisionDate])),
+    DATEDIFF(FactRequests[SubmittedDate], FactRequests[FinalDecisionDate], DAY)
+)
+
+Overdue Requests =
+VAR Snap = [Snapshot Date]
+RETURN
+COUNTROWS(
+    FILTER(
+        FactRequests,
+        FactRequests[Status] IN {"Pending Manager", "Pending HOD"}
+            && NETWORKDAYS(FactRequests[SubmittedDate], Snap) - 1
+               > RELATED(DimRequestType[SLA_WorkingDays])
+    )
+)
+
+Overdue Rate = DIVIDE([Overdue Requests], [Pending Requests])
+
+Requests Prev Month =
+CALCULATE([Total Requests], DATEADD(DimDate[Date], -1, MONTH))
+
+Requests MoM % =
+DIVIDE([Total Requests] - [Requests Prev Month], [Requests Prev Month])
+
+Dept Speed Rank =
+RANKX(ALL(DimDepartment[Department]), [Avg Processing Days], , ASC, DENSE)
+
+Decided Requests (by decision date) =
+CALCULATE(
+    [Total Requests],
+    USERELATIONSHIP(DimDate[Date], FactRequests[FinalDecisionDate])
+)
+
+-- ===== Target and conditional-formatting colour (Module 5 example)
+Approval Rate Target = 0.85
+
+Approval Rate Variance = [Approval Rate] - [Approval Rate Target]
+
+Approval Status Colour =
+VAR Rate = [Approval Rate]
+VAR Target = [Approval Rate Target]
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(Rate), BLANK(),
+    Rate >= Target, "#107C10",
+    Rate >= Target - 0.05, "#B98A00",
+    "#C4314B"
+)
