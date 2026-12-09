@@ -1,0 +1,29 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.4",
+  "body": [
+    {
+      "type": "TextBlock",
+      "weight": "Bolder",
+      "size": "Medium",
+      "wrap": true,
+      "text": "Request REQ-26-0041 needs approval"
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        { "title": "Type", "value": "Expense Claim" },
+        { "title": "Amount", "value": "RM 1,250.00" },
+        { "title": "Requester", "value": "Aisyah Rahman" }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.OpenUrl",
+      "title": "Open in ERMS",
+      "url": "https://apps.powerapps.com/play/"
+    }
+  ]
+}
