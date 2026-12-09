@@ -25,12 +25,15 @@ Every lab is designed for a **restricted corporate environment**:
 data/
   ERMS_App_Data_Source.xlsx     Data source for the app and flow (Labs 1–2, capstone)
   ERMS_Analytics_Dataset.xlsx   One year of request history for Power BI (Lab 3, capstone)
+solutions/                      Step-by-step lab solutions in Bahasa Melayu
 snippets/
   power-apps/                   Power Fx formulas for Lab 1
   power-automate/               Expressions for Lab 2 and the reminder flow
   power-bi/                     Power Query M and DAX for Lab 3
   json/                         SharePoint column formatting and a Teams adaptive card
 ```
+
+**Nota penyelesaian (Bahasa Melayu):** see [`solutions/`](solutions/README.md) for step-by-step solutions to Labs 1–4 and the capstone.
 
 The snippets let you copy formulas instead of typing them from the slides. Copy them into **your own** app, flow or report and adjust names if yours differ.
 
