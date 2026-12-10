@@ -1,3 +1,16 @@
+IfError(
+    If(
+        Office365Users.UserPhotoMetadata(
+            ThisItem.EmployeeEmail
+        ).HasPhoto,
+        Office365Users.UserPhotoV2(
+            ThisItem.EmployeeEmail
+        ),
+        avatar_icon
+    ),
+    avatar_icon
+)
+
 # Microsoft 365 Integration & Productivity Tools – Advanced
 
 **Building intelligent and integrated digital workplace solutions with Microsoft Power Platform**
